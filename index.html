@@ -128,7 +128,7 @@ section{scroll-margin-top:128px;padding-top:22px}
 
 /* ---------- Footer ---------- */
 footer{margin-top:36px;background:var(--green-ink);color:#e9f5df;text-align:center;padding:28px 18px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.foot-name{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:22px;letter-spacing:.6px;color:#fff;background:none;border:0;padding:10px 16px;min-height:48px}
+.foot-name{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:22px;letter-spacing:.6px;color:#fff;background:none;border:0;padding:10px 16px;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .foot-addr{margin:2px 0 0;font-size:14px;color:#bcd8ae}
 .foot-phones{margin-top:10px;font-weight:800}
 .foot-phones a{color:var(--yellow);text-decoration:none;padding:8px 6px;display:inline-block}
@@ -694,9 +694,20 @@ function toast(msg){
 
 /* ---------- PIN ---------- */
 var pinOverlay=document.getElementById("pinOverlay"), pinInput=document.getElementById("pinInput");
+/* Owner entry is hidden: the footer name must be tapped 3 times quickly
+   (within ~0.8s of each other) before the PIN panel appears, so a
+   customer tapping it once or twice never sees the admin option. */
+var footTaps=0, footTapTimer=null;
 document.getElementById("footName").addEventListener("click",function(){
-  pinInput.value=""; document.getElementById("pinErr").textContent="";
-  pinOverlay.classList.add("open"); setTimeout(function(){pinInput.focus();},60);
+  footTaps++;
+  clearTimeout(footTapTimer);
+  if(footTaps>=3){
+    footTaps=0;
+    pinInput.value=""; document.getElementById("pinErr").textContent="";
+    pinOverlay.classList.add("open"); setTimeout(function(){pinInput.focus();},60);
+  } else {
+    footTapTimer=setTimeout(function(){ footTaps=0; },800);
+  }
 });
 document.getElementById("pinCancel").addEventListener("click",function(){pinOverlay.classList.remove("open");});
 pinOverlay.addEventListener("click",function(e){ if(e.target===pinOverlay) pinOverlay.classList.remove("open"); });
